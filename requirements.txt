@@ -1,8 +1,10 @@
 pandas
 numpy
 matplotlib
+plotly
 seaborn
 mysql-connector-python
 sqlalchemy
 streamlit
 python-dotenv
+
