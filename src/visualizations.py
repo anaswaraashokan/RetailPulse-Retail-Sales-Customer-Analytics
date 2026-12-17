@@ -8,15 +8,15 @@ PALETTE = ["#7547F5", "#269BFF", "#20D6A0", "#F4A340", "#F04F8A", "#9B7BFF", "#3
 LAYOUT = dict(
     paper_bgcolor="rgba(0,0,0,0)",
     plot_bgcolor="rgba(0,0,0,0)",
-    font=dict(family="DM Sans, Arial, sans-serif", color="#C4CDE2", size=11),
+    font=dict(family="DM Sans, Arial, sans-serif", color="#51596F", size=11),
     margin=dict(l=12, r=12, t=35, b=12),
-    hoverlabel=dict(bgcolor="#182440", bordercolor="#53658C", font_color="white"),
+    hoverlabel=dict(bgcolor="#FFFFFF", bordercolor="#D9DDED", font_color="#20243A"),
 )
 
 def polish(fig, height=320):
     fig.update_layout(**LAYOUT, height=height, showlegend=False)
-    fig.update_xaxes(showgrid=False, linecolor="#2A3858", zeroline=False, tickfont=dict(color="#AAB6D0"))
-    fig.update_yaxes(showgrid=True, gridcolor="#202D49", zeroline=False, linecolor="#2A3858", tickfont=dict(color="#AAB6D0"))
+    fig.update_xaxes(showgrid=False, linecolor="#DDE2ED", zeroline=False, tickfont=dict(color="#626B80"))
+    fig.update_yaxes(showgrid=True, gridcolor="#E9ECF3", zeroline=False, linecolor="#DDE2ED", tickfont=dict(color="#626B80"))
     return fig
 
 # ---------------------- SQL DATA RETRIEVAL ----------------------
@@ -168,7 +168,7 @@ def revenue_trend_chart(df, monthly=False):
     ))
     fig.update_layout(**LAYOUT, height=330, bargap=.28, xaxis_title=None)
     fig.update_xaxes(showgrid=False, tickformat="%d %b" if not monthly else "%b %Y")
-    fig.update_yaxes(title="Revenue (R$)", gridcolor="#202D49", tickprefix="R$ ")
+    fig.update_yaxes(title="Revenue (R$)", gridcolor="#E9ECF3", tickprefix="R$ ")
     return fig
 
 def category_chart(df):
@@ -181,7 +181,7 @@ def category_chart(df):
                  color="revenue", color_continuous_scale=["#269BFF", "#7547F5"])
     fig.update_layout(**LAYOUT, height=max(280, len(d)*34), coloraxis_showscale=False)
     fig.update_traces(hovertemplate="%{y}<br><b>R$ %{x:,.2f}</b><extra></extra>")
-    fig.update_xaxes(title="Revenue (R$)", tickprefix="R$ ", gridcolor="#202D49")
+    fig.update_xaxes(title="Revenue (R$)", tickprefix="R$ ", gridcolor="#E9ECF3")
     fig.update_yaxes(title="", showgrid=False)
     return fig
 
@@ -193,12 +193,12 @@ def order_status_chart(df):
     fig = go.Figure(go.Pie(
       labels=df["order_status"].str.replace("_"," ").str.title(),
       values=df["total_orders"], hole=.68,
-      marker=dict(colors=PALETTE, line=dict(color="#101A30", width=3)),
+      marker=dict(colors=PALETTE, line=dict(color="#FFFFFF", width=3)),
       textinfo="percent", hovertemplate="%{label}<br>%{value:,} orders (%{percent})<extra></extra>"
     ))
     total = int(df["total_orders"].sum())
     fig.add_annotation(text=f"<b>{total:,}</b><br><span style='font-size:11px'>Orders</span>",
-                        x=.5,y=.5,showarrow=False,font=dict(size=20,color="#F4F6FF"))
+                        x=.5,y=.5,showarrow=False,font=dict(size=20,color="#20243A"))
     fig.update_layout(**LAYOUT, height=320, legend=dict(orientation="h",y=-.12,x=.5,xanchor="center",font=dict(size=9)))
     return fig
 
@@ -211,7 +211,7 @@ def regional_chart(df):
     fig = px.bar(d, x="revenue", y="state", orientation="h", color_discrete_sequence=["#7547F5"])
     fig.update_layout(**LAYOUT, height=max(280,len(d)*28))
     fig.update_traces(hovertemplate="%{y}<br><b>R$ %{x:,.2f}</b><extra></extra>")
-    fig.update_xaxes(title="Revenue (R$)", tickprefix="R$ ", gridcolor="#202D49")
+    fig.update_xaxes(title="Revenue (R$)", tickprefix="R$ ", gridcolor="#E9ECF3")
     fig.update_yaxes(title="",showgrid=False)
     return fig
 
@@ -219,8 +219,8 @@ def customer_spending_chart(df):
     fig = px.histogram(df, x="total_spending", nbins=35, color_discrete_sequence=["#7547F5"]) if not df.empty else go.Figure()
     fig.update_layout(**LAYOUT,height=320,bargap=.08)
     fig.update_traces(hovertemplate="Spending: R$ %{x:,.2f}<br>Customers: %{y}<extra></extra>")
-    fig.update_xaxes(title="Customer spending (R$)",tickprefix="R$ ",gridcolor="#202D49")
-    fig.update_yaxes(title="Customers",gridcolor="#202D49")
+    fig.update_xaxes(title="Customer spending (R$)",tickprefix="R$ ",gridcolor="#E9ECF3")
+    fig.update_yaxes(title="Customers",gridcolor="#E9ECF3")
     return fig
 
 def retention_heatmap(matrix):
@@ -232,7 +232,7 @@ def retention_heatmap(matrix):
     text = [[f"{v:.0f}%" if pd.notna(v) else "—" for v in row] for row in z]
     fig = go.Figure(go.Heatmap(
       z=z,x=list(matrix.columns),y=list(matrix.index),text=text,texttemplate="%{text}",
-      colorscale=[[0,"#17233F"],[.5,"#5638B8"],[1,"#8D5CFF"]],
+      colorscale=[[0,"#F0ECFF"],[.5,"#B8A5FF"],[1,"#7047E8"]],
       zmin=0,zmax=100,showscale=False,
       hovertemplate="Cohort: %{y}<br>Period: %{x}<br>Retention: %{text}<extra></extra>"
     ))
@@ -248,5 +248,5 @@ def delivery_chart(df):
     fig.update_traces(line=dict(width=3),marker=dict(size=7),
                       hovertemplate="%{x}<br><b>%{y:.1f} days</b><extra></extra>")
     fig.update_xaxes(title="",showgrid=False)
-    fig.update_yaxes(title="Average days",gridcolor="#202D49")
+    fig.update_yaxes(title="Average days",gridcolor="#E9ECF3")
     return fig
