@@ -67,3 +67,45 @@ hr {border-color:#E6E9F2;}
 </style>
 """, unsafe_allow_html=True)
 
+
+# ============================================================
+# HELPER FUNCTIONS
+# ============================================================
+def scalar(query, default=0):
+    result = fetch_data(query)
+    if result.empty or pd.isna(result.iloc[0, 0]):
+        return default
+    return result.iloc[0, 0]
+
+
+def money(value):
+    try:
+        return f"R$ {float(value):,.0f}"
+    except (TypeError, ValueError):
+        return "R$ 0"
+
+
+def section_heading(title, subtitle=None):
+    st.markdown(
+        f"<div style='font-size:1.02rem;font-weight:800;color:#171B2E'>{title}</div>",
+        unsafe_allow_html=True
+    )
+    if subtitle:
+        st.caption(subtitle)
+
+
+def render_chart(fig):
+    chart_config = {
+        "displayModeBar": True,
+        "displaylogo": False,
+        "modeBarButtonsToRemove": ["lasso2d", "select2d"]
+    }
+    st.plotly_chart(fig, use_container_width=True, config=chart_config)
+
+
+def render_table(df, height=300):
+    if df is None or df.empty:
+        st.info("No records are available for this selection.")
+    else:
+        st.dataframe(df, use_container_width=True, hide_index=True, height=height)
+
