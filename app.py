@@ -109,3 +109,106 @@ def render_table(df, height=300):
     else:
         st.dataframe(df, use_container_width=True, hide_index=True, height=height)
 
+# ============================================================
+# SIDEBAR
+# ============================================================
+with st.sidebar:
+    st.markdown("""
+    <div style="padding:5px 8px 20px 8px">
+        <div style="display:flex;align-items:center;gap:9px">
+            <div style="width:37px;height:37px;border-radius:12px;
+                        background:linear-gradient(135deg,#6847E8,#9A7BFF);
+                        color:white;display:flex;align-items:center;
+                        justify-content:center;font-size:21px;font-weight:800">
+                R
+            </div>
+            <div>
+                <div style="font-size:21px;font-weight:800;color:#171B2E;
+                            letter-spacing:-.8px;line-height:1.1">RetailPulse</div>
+                <div style="font-size:9px;color:#858CA0;font-weight:700;
+                            letter-spacing:1.7px;margin-top:4px">
+                    COMMERCE INTELLIGENCE
+                </div>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <div style="font-size:10px;font-weight:800;color:#858CA0;
+                letter-spacing:1.4px;padding:2px 10px 8px">
+        WORKSPACE
+    </div>
+    """, unsafe_allow_html=True)
+
+    pages = {
+        "◫   Overview": "Overview",
+        "▥   Sales performance": "Sales Performance",
+        "♙   Customer intelligence": "Customer Intelligence",
+        "◇   Product analytics": "Product Analytics",
+        "▤   Orders & delivery": "Order & Delivery"
+    }
+    selected_label = st.radio(
+        "Main navigation",
+        list(pages.keys()),
+        label_visibility="collapsed",
+        key="retailpulse_navigation"
+    )
+    page = pages[selected_label]
+
+    st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height:1px;background:#ECECF3;margin:8px 4px 16px'></div>",
+                unsafe_allow_html=True)
+
+    st.markdown("""
+    <div style="font-size:10px;font-weight:800;color:#858CA0;
+                letter-spacing:1.4px;padding:0 10px 8px">
+        DASHBOARD CONTROLS
+    </div>
+    """, unsafe_allow_html=True)
+
+    revenue_view = st.segmented_control(
+        "Revenue interval",
+        options=["Daily", "Monthly"],
+        default="Daily",
+        key="revenue_interval",
+        help="Change the time interval used in the overview revenue chart."
+    )
+    cohort_limit = st.selectbox(
+        "Retention cohorts",
+        options=[6, 8, 12],
+        index=1,
+        help="Choose how many recent monthly cohorts appear in the heatmap."
+    )
+    ranking_limit = st.selectbox(
+        "Top categories / products",
+        options=[5, 10, 15],
+        index=1
+    )
+    show_tables = st.toggle("Show detailed data tables", value=True)
+
+    st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
+    if st.button("↻  Refresh dashboard", use_container_width=True):
+        st.cache_data.clear()
+        st.rerun()
+
+    st.markdown("<div style='height:1px;background:#ECECF3;margin:18px 4px 13px'></div>",
+                unsafe_allow_html=True)
+    st.markdown("""
+    <div style="background:#F5F1FF;border:1px solid #E5DCFF;
+                border-radius:13px;padding:12px 12px">
+        <div style="font-size:11px;font-weight:800;color:#7047E8">
+            ✦ YOUR ANALYTICS WORKSPACE
+        </div>
+        <div style="font-size:11px;color:#646C82;line-height:1.55;margin-top:5px">
+            Explore sales, customers, products and delivery performance
+            in one place.
+        </div>
+    </div>
+    <div style="padding:17px 7px 3px;color:#858CA0;font-size:9px;
+                font-weight:700;letter-spacing:1px">
+        POWERED BY PYTHON · MYSQL · STREAMLIT
+    </div>
+    """, unsafe_allow_html=True)
+
+
