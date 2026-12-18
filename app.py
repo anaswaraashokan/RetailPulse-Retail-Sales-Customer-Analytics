@@ -232,3 +232,50 @@ with right_header:
         unsafe_allow_html=True
     )
 
+# ============================================================
+# KPI CARDS
+# ============================================================
+try:
+    total_revenue = scalar("""
+        SELECT COALESCE(SUM(oi.price),0)
+        FROM order_items oi
+        JOIN orders o ON o.order_id=oi.order_id
+        WHERE o.order_status='delivered'
+    """)
+    total_orders = scalar("SELECT COUNT(*) FROM orders")
+    unique_customers = scalar(
+        "SELECT COUNT(DISTINCT customer_unique_id) FROM customers"
+    )
+    average_order_value = scalar("""
+        SELECT COALESCE(AVG(order_total),0)
+        FROM (
+            SELECT oi.order_id, SUM(oi.price) AS order_total
+            FROM order_items oi
+            JOIN orders o ON o.order_id=oi.order_id
+            WHERE o.order_status='delivered'
+            GROUP BY oi.order_id
+        ) AS order_totals
+    """)
+    delivered_orders = scalar(
+        "SELECT COUNT(*) FROM orders WHERE order_status='delivered'"
+    )
+    delivered_rate = (
+        float(delivered_orders) / float(total_orders) * 100
+        if total_orders else 0
+    )
+except Exception as error:
+    st.error("Database connection failed. Check MySQL, your database name and .env credentials.")
+    st.exception(error)
+    st.stop()
+
+kpi_cols = st.columns(5)
+kpi_cols[0].metric("Total revenue", money(total_revenue),
+                   help="Delivered orders; item price excludes freight.")
+kpi_cols[1].metric("Total orders", f"{int(total_orders):,}")
+kpi_cols[2].metric("Unique customers", f"{int(unique_customers):,}")
+kpi_cols[3].metric("Average order value", money(average_order_value))
+kpi_cols[4].metric("Delivered order rate", f"{delivered_rate:.1f}%")
+
+st.markdown("<div style='height:7px'></div>", unsafe_allow_html=True)
+
+
