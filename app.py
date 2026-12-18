@@ -355,3 +355,41 @@ if page == "Overview":
             with st.container(border=True):
                 section_heading("Regional revenue", "Top 10 Brazilian states")
                 render_chart(regional_chart(regions.head(10)))
+
+
+        # Row 4: Delivery + concise insight cards
+        col7, col8 = st.columns([1.1, 1], gap="medium")
+        with col7:
+            with st.container(border=True):
+                section_heading("Delivery performance", "Average delivery days by purchase month")
+                if delivery.empty:
+                    st.info("Delivery timestamp data is not available.")
+                else:
+                    render_chart(delivery_chart(delivery))
+        with col8:
+            with st.container(border=True):
+                section_heading("Business highlights", "Quick observations from your dataset")
+                if not monthly_revenue.empty:
+                    monthly_copy = monthly_revenue.copy()
+                    monthly_copy["revenue"] = pd.to_numeric(
+                        monthly_copy["revenue"], errors="coerce"
+                    )
+                    best_month = monthly_copy.loc[monthly_copy["revenue"].idxmax()]
+                    st.markdown(
+                        f"**Best revenue month**  \n{best_month['month']} · "
+                        f"{money(best_month['revenue'])}"
+                    )
+                    if len(monthly_copy) > 1:
+                        current = float(monthly_copy.iloc[-1]["revenue"])
+                        previous = float(monthly_copy.iloc[-2]["revenue"])
+                        change = ((current - previous) / previous * 100) if previous else 0
+                        st.markdown(f"**Latest month change**  \n{change:+.1f}%")
+                if not categories.empty:
+                    st.markdown(f"**Leading category**  \n{categories.iloc[0]['category']}")
+                if not regions.empty:
+                    st.markdown(f"**Top customer state**  \n{regions.iloc[0]['state']}")
+                st.caption("Revenue uses item prices for delivered orders and excludes freight.")
+
+    except Exception as error:
+        st.error("The Overview page could not be loaded. Check the database tables and column names.")
+        st.exception(error)
