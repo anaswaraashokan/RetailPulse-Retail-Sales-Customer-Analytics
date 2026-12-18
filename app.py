@@ -279,3 +279,79 @@ kpi_cols[4].metric("Delivered order rate", f"{delivered_rate:.1f}%")
 st.markdown("<div style='height:7px'></div>", unsafe_allow_html=True)
 
 
+# ============================================================
+# OVERVIEW PAGE
+# ============================================================
+if page == "Overview":
+    try:
+        daily_revenue = get_daily_revenue()
+        monthly_revenue = get_monthly_revenue()
+        revenue_data = daily_revenue if revenue_view == "Daily" else monthly_revenue
+
+        cohorts = get_retention_cohorts(cohort_limit)
+        categories = get_category_revenue(ranking_limit)
+        statuses = get_order_status()
+        regions = get_regional_revenue()
+        products = get_top_products(ranking_limit)
+        delivery = get_delivery_performance()
+
+        # Row 1: Main revenue chart + status distribution
+        col1, col2 = st.columns([1.45, 1], gap="medium")
+        with col1:
+            with st.container(border=True):
+                section_heading(
+                    "Revenue performance",
+                    f"{revenue_view} revenue from delivered orders"
+                )
+                render_chart(revenue_trend_chart(
+                    revenue_data, monthly=(revenue_view == "Monthly")
+                ))
+                if not revenue_data.empty:
+                    st.download_button(
+                        "↓ Export revenue CSV",
+                        revenue_data.to_csv(index=False).encode("utf-8"),
+                        file_name=f"retailpulse_{revenue_view.lower()}_revenue.csv",
+                        mime="text/csv"
+                    )
+        with col2:
+            with st.container(border=True):
+                section_heading("Order status mix", "Distribution across all order statuses")
+                render_chart(order_status_chart(statuses))
+
+        # Row 2: Retention + category
+        col3, col4 = st.columns([1.1, 1], gap="medium")
+        with col3:
+            with st.container(border=True):
+                section_heading(
+                    "Customer retention cohorts",
+                    f"Monthly repeat-purchase rate · latest {cohort_limit} cohorts"
+                )
+                if cohorts.empty:
+                    st.info("Retention data is not available.")
+                else:
+                    render_chart(retention_heatmap(cohorts))
+        with col4:
+            with st.container(border=True):
+                section_heading("Category performance", f"Top {ranking_limit} categories by revenue")
+                render_chart(category_chart(categories))
+
+        # Row 3: Products + region
+        col5, col6 = st.columns([1.1, 1], gap="medium")
+        with col5:
+            with st.container(border=True):
+                section_heading("Top products", "Ranked by delivered item revenue")
+                if show_tables:
+                    render_table(products, 285)
+                else:
+                    render_chart(category_chart(categories))
+                if not products.empty:
+                    st.download_button(
+                        "↓ Export product CSV",
+                        products.to_csv(index=False).encode("utf-8"),
+                        file_name="retailpulse_top_products.csv",
+                        mime="text/csv"
+                    )
+        with col6:
+            with st.container(border=True):
+                section_heading("Regional revenue", "Top 10 Brazilian states")
+                render_chart(regional_chart(regions.head(10)))
