@@ -212,3 +212,23 @@ with st.sidebar:
     """, unsafe_allow_html=True)
 
 
+# ============================================================
+# PAGE HEADER
+# ============================================================
+left_header, right_header = st.columns([4, 1])
+with left_header:
+    st.markdown(
+        "<div style='color:#7047E8;font-size:.72rem;font-weight:800;"
+        "letter-spacing:1.7px'>RETAILPULSE ANALYTICS</div>",
+        unsafe_allow_html=True
+    )
+    st.title(page)
+    st.caption("Explore business performance and discover actionable insights from your data.")
+with right_header:
+    st.markdown("<div style='height:22px'></div>", unsafe_allow_html=True)
+    st.markdown(
+        "<div style='text-align:right;color:#858A9B;font-size:11px;"
+        "font-weight:600'>OLIST BRAZILIAN E-COMMERCE</div>",
+        unsafe_allow_html=True
+    )
+
