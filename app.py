@@ -448,3 +448,24 @@ elif page == "Customer Intelligence":
             section_heading("Highest-spending customers", "Customer identifiers are anonymized")
             render_table(customers.head(50), 420)
 
+
+# ============================================================
+# PRODUCT ANALYTICS PAGE
+# ============================================================
+elif page == "Product Analytics":
+    categories = get_category_revenue(20)
+    products = get_top_products(30)
+
+    col1, col2 = st.columns([1.1, 1], gap="medium")
+    with col1:
+        with st.container(border=True):
+            section_heading("Category revenue ranking")
+            render_chart(category_chart(categories))
+    with col2:
+        with st.container(border=True):
+            section_heading("Top products by revenue")
+            if show_tables:
+                render_table(products, 430)
+            else:
+                st.info("Enable detailed data tables in the sidebar to view product records.")
+
