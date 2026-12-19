@@ -393,3 +393,32 @@ if page == "Overview":
     except Exception as error:
         st.error("The Overview page could not be loaded. Check the database tables and column names.")
         st.exception(error)
+
+
+# ============================================================
+# SALES PERFORMANCE PAGE
+# ============================================================
+elif page == "Sales Performance":
+    monthly = get_monthly_revenue()
+    categories = get_category_revenue(15)
+    regions = get_regional_revenue()
+
+    col1, col2 = st.columns(2, gap="medium")
+    with col1:
+        with st.container(border=True):
+            section_heading("Monthly revenue trend", "Delivered orders")
+            render_chart(revenue_trend_chart(monthly, monthly=True))
+    with col2:
+        with st.container(border=True):
+            section_heading("Revenue by category")
+            render_chart(category_chart(categories))
+
+    with st.container(border=True):
+        section_heading("Revenue by customer state")
+        render_chart(regional_chart(regions))
+
+    if show_tables:
+        with st.container(border=True):
+            section_heading("Monthly revenue data")
+            render_table(monthly, 280)
+
