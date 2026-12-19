@@ -422,3 +422,29 @@ elif page == "Sales Performance":
             section_heading("Monthly revenue data")
             render_table(monthly, 280)
 
+
+# ============================================================
+# CUSTOMER INTELLIGENCE PAGE
+# ============================================================
+elif page == "Customer Intelligence":
+    customers = get_customer_spending()
+    cohorts = get_retention_cohorts(12)
+
+    col1, col2 = st.columns(2, gap="medium")
+    with col1:
+        with st.container(border=True):
+            section_heading("Customer spending distribution")
+            render_chart(customer_spending_chart(customers))
+    with col2:
+        with st.container(border=True):
+            section_heading("Customer retention cohorts")
+            if cohorts.empty:
+                st.info("Not enough order history to calculate retention.")
+            else:
+                render_chart(retention_heatmap(cohorts))
+
+    if show_tables:
+        with st.container(border=True):
+            section_heading("Highest-spending customers", "Customer identifiers are anonymized")
+            render_table(customers.head(50), 420)
+
