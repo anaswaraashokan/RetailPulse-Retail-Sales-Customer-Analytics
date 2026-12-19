@@ -469,3 +469,39 @@ elif page == "Product Analytics":
             else:
                 st.info("Enable detailed data tables in the sidebar to view product records.")
 
+
+# ============================================================
+# ORDER & DELIVERY PAGE
+# ============================================================
+elif page == "Order & Delivery":
+    statuses = get_order_status()
+    delivery = get_delivery_performance()
+
+    col1, col2 = st.columns(2, gap="medium")
+    with col1:
+        with st.container(border=True):
+            section_heading("Order status distribution")
+            render_chart(order_status_chart(statuses))
+    with col2:
+        with st.container(border=True):
+            section_heading("Delivery duration by month")
+            if delivery.empty:
+                st.info("Delivery timestamp data is not available.")
+            else:
+                render_chart(delivery_chart(delivery))
+
+    if show_tables:
+        with st.container(border=True):
+            section_heading("Order status details")
+            render_table(statuses, 300)
+
+
+# ============================================================
+# FOOTER
+# ============================================================
+st.markdown("""
+<div style="text-align:center;padding:25px 0 5px;color:#858CA0;
+            font-size:10px;font-weight:700;letter-spacing:1.1px">
+    RETAILPULSE · COMMERCE INTELLIGENCE · PYTHON + MYSQL + STREAMLIT
+</div>
+""", unsafe_allow_html=True)
